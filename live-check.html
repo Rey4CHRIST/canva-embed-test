@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live check · 课堂快速检查</title>
+<style>
+  :root { --ink:#1f2a37; --muted:#5b6675; --accent:#2459A6; --bg:#f4f7fb; --card:#ffffff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; }
+  .wrap { display:flex; flex-direction:column; height:100%; padding:12px; gap:10px; }
+  header { display:flex; align-items:center; gap:14px; background:var(--card);
+    border-radius:14px; padding:10px 16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .title { flex:1; min-width:0; }
+  .title h1 { margin:0; font-size:20px; line-height:1.2; }
+  .title p { margin:2px 0 0; font-size:14px; color:var(--muted); }
+  .timer { font-variant-numeric:tabular-nums; font-size:28px; font-weight:700; color:var(--accent);
+    min-width:86px; text-align:right; }
+  .timer.done { color:#c0392b; }
+  button { border:0; border-radius:10px; padding:8px 12px; font-size:14px; cursor:pointer;
+    background:var(--accent); color:#fff; }
+  button.ghost { background:#e7eef8; color:var(--accent); }
+  .frame { flex:1; background:var(--card); border-radius:14px; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  iframe { width:100%; height:100%; border:0; display:block; }
+  .tools { display:flex; gap:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1 id="t">Opening check: variation · 开场检查:变异</h1>
+      <p>Answer on your own, then press Send. · 独立作答,然后按提交。</p>
+    </div>
+    <div class="tools">
+      <button class="ghost" onclick="setTimer(180)">3 min</button>
+      <button class="ghost" onclick="setTimer(300)">5 min</button>
+      <button class="ghost" onclick="reloadForm()" title="Clear the form for the next student">New · 重新开始</button>
+    </div>
+    <div class="timer" id="clock">--:--</div>
+  </header>
+  <div class="frame">
+    <iframe id="f" title="Live check form" allow="clipboard-write"></iframe>
+  </div>
+</div>
+<script>
+  // Change only these two lines for each new check.
+  const FORM_URL = "https://forms.taiduo.co/s2-evo-opening-variation";
+  const TITLE = "Opening check: variation · 开场检查:变异";
+
+  document.getElementById("t").textContent = TITLE;
+  const f = document.getElementById("f");
+  function reloadForm(){ f.src = FORM_URL + (FORM_URL.includes("?") ? "&" : "?") + "t=" + Date.now(); }
+  reloadForm();
+
+  let end = 0, tick = null;
+  const clock = document.getElementById("clock");
+  function setTimer(sec){
+    end = Date.now() + sec * 1000;
+    clock.classList.remove("done");
+    clearInterval(tick);
+    tick = setInterval(draw, 250); draw();
+  }
+  function draw(){
+    const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    clock.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    if (left === 0){ clock.classList.add("done"); clock.textContent = "Time! 时间到"; clearInterval(tick); }
+  }
+</script>
+</body>
+</html>
